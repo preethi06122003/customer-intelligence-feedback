@@ -15,12 +15,7 @@ form.addEventListener('submit', async (event) => {
   event.preventDefault();
   if (!form.reportValidity()) return;
 
-  const apiUrl = import.meta.env.VITE_API_BASE_URL?.replace(/\/+$/, '');
-  if (!apiUrl) {
-    status.textContent = 'Feedback is not configured yet. Please try again later.';
-    status.className = 'form-status error';
-    return;
-  }
+  const apiUrl = (import.meta.env.VITE_API_BASE_URL || '').replace(/\/+$/, '');
 
   pendingSubmissionId ||= crypto.randomUUID();
   submitButton.disabled = true;

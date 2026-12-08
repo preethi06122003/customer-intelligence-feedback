@@ -39,14 +39,14 @@ All workflow files pass JSON syntax validation, but no local n8n runtime was
 available for an import test. Check the target n8n version's node
 compatibility, then map credentials and IDs in the editor.
 
-## Feedback form deployment
+## Railway feedback form deployment
 
-- A browser CORS error usually means Render's `FRONTEND_ORIGIN` does not
-  exactly match the deployed Vercel origin (scheme and hostname, no path).
-- A Render `502` means the API could not get a successful response from n8n.
-  Confirm `N8N_WEBHOOK_URL` is the active Production URL, uses HTTPS, and the
-  matching `X-Feedback-Token` value is configured in both Render and the
-  n8n `Feedback Form API Key` credential.
-- Confirm `VITE_API_BASE_URL` points to the Render service origin and redeploy
-  Vercel after changing it. The API's `/healthz` endpoint checks API
-  availability only; it does not verify n8n credentials or webhook execution.
+- The form and API share one Railway web-service origin, so the browser uses
+  `/api/feedback` without `VITE_API_BASE_URL`. Verify the frontend build and
+  API both deploy from the repository root.
+- A `502` means the API could not get a successful response from n8n. Confirm
+  `N8N_WEBHOOK_URL` is the active HTTPS Production URL, and the matching
+  `X-Feedback-Token` value is configured in the web service and n8n's
+  `Feedback Form API Key` credential.
+- `/healthz` checks API availability only; it does not verify n8n credentials
+  or webhook execution. Inspect Railway web and n8n deployment logs separately.

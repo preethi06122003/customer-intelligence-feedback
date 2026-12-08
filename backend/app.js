@@ -1,6 +1,7 @@
 const express = require('express');
 const { rateLimit } = require('express-rate-limit');
 const { randomUUID } = require('node:crypto');
+const path = require('node:path');
 
 const EMAIL_PATTERN = /\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/gi;
 const PHONE_PATTERN = /\+?\d[\d(). -]{7,}\d/g;
@@ -58,7 +59,6 @@ function createApp({ n8nWebhookUrl, n8nWebhookToken, frontendOrigin, fetchImpl =
   app.use(express.json({ limit: '8kb' }));
 
   app.get('/healthz', (_req, res) => res.status(200).json({ status: 'ok' }));
-
   app.post(
     '/api/feedback',
     rateLimit({
@@ -113,6 +113,8 @@ function createApp({ n8nWebhookUrl, n8nWebhookToken, frontendOrigin, fetchImpl =
       return res.status(202).json({ accepted: true, submissionId });
     },
   );
+
+  app.use(express.static(path.join(__dirname, '..', 'frontend', 'dist')));
 
   app.use((err, _req, res, _next) => {
     if (err.type === 'entity.parse.failed' || err.type === 'entity.too.large') {

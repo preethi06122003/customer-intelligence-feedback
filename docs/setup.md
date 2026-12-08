@@ -11,7 +11,7 @@ Create these n8n credentials and map them to nodes after import:
    workflow JSON or source control.
 4. For the feedback form, **Header Auth**, named **Feedback Form API Key**,
    with header `X-Feedback-Token` and the same random token configured as
-   Render's `N8N_WEBHOOK_TOKEN`.
+   the Railway web service's `N8N_WEBHOOK_TOKEN`.
 
 The workflow JSON intentionally omits instance-specific credential IDs.
 Select the credentials in the editor after importing.
@@ -41,7 +41,7 @@ See [N8N_IMPORT_GUIDE.md](./N8N_IMPORT_GUIDE.md) for individual and CLI import.
 Before activating a production workflow:
 
 1. Configure Gmail, Sheets, and Groq credentials, and the feedback webhook
-   Header Auth credential if enabling the Vercel form.
+   Header Auth credential for the web form.
 2. Replace the placeholder spreadsheet ID and recipient addresses.
 3. Configure each primary workflow's error workflow to the imported
    `Customer Feedback Error Monitoring` workflow.
@@ -49,8 +49,8 @@ Before activating a production workflow:
    accounts must not apply that label to outgoing messages.
 5. Test using synthetic data and a non-production mailbox/Sheet before
    activating live intake.
-6. Configure a public production webhook URL on the `Feedback Form Webhook`
-   node and set its matching token in Render before making the form public.
+6. Configure the n8n public production webhook URL in the Railway web service
+   and set the matching token before making the form public.
 
 The classifier uses a manual-review threshold of `0.80`. Its confidence is a
 model estimate, not a statistically calibrated probability. Valid feedback is

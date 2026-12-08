@@ -29,6 +29,12 @@ test('health endpoint responds without revealing configuration', async () => {
   assert.deepEqual(response.body, { status: 'ok' });
 });
 
+test('serves the built feedback form from the same origin as the API', async () => {
+  const response = await request(app).get('/').expect(200);
+  assert.match(response.headers['content-type'], /text\/html/);
+  assert.match(response.text, /feedback-form/);
+});
+
 test('rejects weak webhook tokens and non-production webhook URLs at startup', () => {
   assert.throws(
     () => createApp({

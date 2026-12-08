@@ -20,7 +20,7 @@ production workflows to use the imported Error Monitoring workflow in workflow
 settings. Save and test before activation. All supplied workflows are inactive.
 To enable the web form, configure the `Feedback Form API Key` Header Auth
 credential on the feedback workflow's `Feedback Form Webhook` node. Use the
-node's Production URL for Render, and configure its matching token as
+node's Production URL for the Railway web service, and configure its matching token as
 `N8N_WEBHOOK_TOKEN`; see [SETUP_GUIDE.md](./SETUP_GUIDE.md).
 
 ## CLI

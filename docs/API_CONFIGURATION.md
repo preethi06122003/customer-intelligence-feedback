@@ -23,17 +23,18 @@ No authenticated API connectivity or model compatibility test was performed
 from this environment. Such a request would transmit the user's credential
 and data to an external provider.
 
-## Vercel form and Render API
+## Railway feedback form and API
 
-The static Vite frontend is deployed from `frontend/` and reads the public
-`VITE_API_BASE_URL` build-time variable. The Render API in `backend/` accepts
-`POST /api/feedback`, validates the message, applies per-IP rate limiting,
-redacts common email/phone patterns, and forwards it to the authenticated
-n8n production webhook. `GET /healthz` is the Render health check.
+The Railway web service builds the Vite frontend from `frontend/` and serves
+it alongside the Node API in `backend/`. The form posts to `/api/feedback` on
+the same origin; no public API URL is required. The API validates the message,
+applies per-IP rate limiting, redacts common email/phone patterns, and forwards
+it to the authenticated n8n production webhook. `GET /healthz` is the service
+health check.
 
 Configure `FRONTEND_ORIGIN`, `N8N_WEBHOOK_URL`, and `N8N_WEBHOOK_TOKEN` on
-Render. `N8N_WEBHOOK_URL` points to the Railway n8n Production URL; the token
-must match the n8n Header Auth credential configured on `Feedback Form
-Webhook`. Never configure Groq or the webhook token in Vercel; `VITE_`
-variables are public browser values. See
+the Railway web service. `N8N_WEBHOOK_URL` points to the n8n Production URL;
+the token must match the n8n Header Auth credential configured on
+`Feedback Form Webhook`. Store the Groq API key only in n8n credentials; do
+not expose it in browser variables. See
 [SETUP_GUIDE.md](./SETUP_GUIDE.md) for deployment steps and all required keys.

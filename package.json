@@ -1,0 +1,17 @@
+{
+  "name": "customer-feedback-intelligence",
+  "version": "1.0.0",
+  "private": true,
+  "engines": {
+    "node": ">=22"
+  },
+  "workspaces": [
+    "backend",
+    "frontend"
+  ],
+  "scripts": {
+    "build": "npm run build --workspace customer-feedback-portal",
+    "start": "npm start --workspace customer-feedback-api",
+    "test": "npm run build && npm test --workspace customer-feedback-api"
+  }
+}

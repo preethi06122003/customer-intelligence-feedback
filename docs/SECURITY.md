@@ -25,8 +25,8 @@
 - Compose binds the editor port to localhost, pins the image version, and
   requires a persistent encryption key.
 - The feedback form's webhook uses a dedicated `X-Feedback-Token` Header Auth
-  credential. Keep the matching Render environment value secret; never expose
-  it in Vercel. The API restricts browser origins and applies an in-memory
+  credential. Keep the matching Railway web-service value secret; never
+  expose it in browser code. The API restricts browser origins and applies an in-memory
   per-IP rate limit. CORS is not authentication; add CAPTCHA or shared
   rate-limit storage before scaling to multiple API instances.
 
