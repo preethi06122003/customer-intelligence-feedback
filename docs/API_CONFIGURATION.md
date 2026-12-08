@@ -27,10 +27,14 @@ and data to an external provider.
 
 The Railway web service builds the Vite frontend from `frontend/` and serves
 it alongside the Node API in `backend/`. The form posts to `/api/feedback` on
-the same origin; no public API URL is required. The API validates the message,
-applies per-IP rate limiting, redacts common email/phone patterns, and forwards
-it to the authenticated n8n production webhook. `GET /healthz` is the service
-health check.
+the same origin; no public API URL is required. The optional contact email is
+validated and forwarded separately from the feedback text. n8n stores it with
+the feedback, sends a receipt acknowledgment, and uses it as the reply-to
+address for internal alerts; it is not sent to Groq. Alert recipients remain
+fixed in workflow nodes. The API validates the message, applies per-IP rate
+limiting, redacts common email/phone patterns from subject and feedback, and
+forwards the submission to the authenticated n8n production webhook.
+`GET /healthz` is the service health check.
 
 Configure `FRONTEND_ORIGIN`, `N8N_WEBHOOK_URL`, and `N8N_WEBHOOK_TOKEN` on
 the Railway web service. `N8N_WEBHOOK_URL` points to the n8n Production URL;

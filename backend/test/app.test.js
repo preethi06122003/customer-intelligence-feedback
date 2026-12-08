@@ -60,7 +60,11 @@ test('accepts feedback, redacts common PII, and forwards the shared token', asyn
     .post('/api/feedback')
     .set('Origin', 'https://feedback.example.com')
     .set('Idempotency-Key', submissionId)
-    .send({ subject: 'Contact person@example.com', message: 'Please contact me at person@example.com or 555-123-4567.' })
+    .send({
+      subject: 'Contact person@example.com',
+      message: 'Please contact me at person@example.com or 555-123-4567.',
+      contactEmail: 'person@example.com',
+    })
     .expect(202);
 
   assert.equal(response.body.submissionId, submissionId);
@@ -70,7 +74,18 @@ test('accepts feedback, redacts common PII, and forwards the shared token', asyn
     submissionId,
     subject: 'Contact [REDACTED_EMAIL]',
     feedback: 'Please contact me at [REDACTED_EMAIL] or [REDACTED_PHONE].',
+    contactEmail: 'person@example.com',
   });
+});
+
+test('accepts feedback without an optional contact email', async () => {
+  const response = await request(app)
+    .post('/api/feedback')
+    .send({ message: 'A sufficiently long feedback message.' })
+    .expect(202);
+
+  assert.equal(response.body.accepted, true);
+  assert.equal(JSON.parse(forwarded[0].options.body).contactEmail, '');
 });
 
 test('rejects invalid origin and invalid input without calling n8n', async () => {
@@ -82,6 +97,10 @@ test('rejects invalid origin and invalid input without calling n8n', async () =>
   await request(app)
     .post('/api/feedback')
     .send({ message: 'short' })
+    .expect(400);
+  await request(app)
+    .post('/api/feedback')
+    .send({ message: 'A sufficiently long feedback message.', contactEmail: 'not-an-email' })
     .expect(400);
   assert.equal(forwarded.length, 0);
 });

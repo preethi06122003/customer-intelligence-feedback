@@ -4,6 +4,7 @@ const { randomUUID } = require('node:crypto');
 const path = require('node:path');
 
 const EMAIL_PATTERN = /\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/gi;
+const CONTACT_EMAIL_PATTERN = /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i;
 const PHONE_PATTERN = /\+?\d[\d(). -]{7,}\d/g;
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
@@ -69,7 +70,7 @@ function createApp({ n8nWebhookUrl, n8nWebhookToken, frontendOrigin, fetchImpl =
       message: { error: 'Too many submissions. Please try again later.' },
     }),
     async (req, res) => {
-      const { message, subject = 'Website feedback', website = '' } = req.body ?? {};
+      const { message, subject = 'Website feedback', contactEmail = '', website = '' } = req.body ?? {};
       if (typeof website !== 'string' || website.trim()) {
         return res.status(400).json({ error: 'Submission could not be accepted' });
       }
@@ -78,6 +79,13 @@ function createApp({ n8nWebhookUrl, n8nWebhookToken, frontendOrigin, fetchImpl =
       }
       if (typeof subject !== 'string' || subject.trim().length > 200) {
         return res.status(400).json({ error: 'Subject must be 200 characters or fewer' });
+      }
+      if (
+        typeof contactEmail !== 'string'
+        || contactEmail.trim().length > 254
+        || (contactEmail.trim() && !CONTACT_EMAIL_PATTERN.test(contactEmail.trim()))
+      ) {
+        return res.status(400).json({ error: 'Enter a valid contact email address' });
       }
 
       const idempotencyKey = req.get('Idempotency-Key');
@@ -89,6 +97,7 @@ function createApp({ n8nWebhookUrl, n8nWebhookToken, frontendOrigin, fetchImpl =
         submissionId,
         subject: redactPersonalData(subject.trim().replace(/[\r\n]+/g, ' ') || 'Website feedback'),
         feedback: redactPersonalData(message.trim()).slice(0, 3000),
+        contactEmail: contactEmail.trim(),
       };
 
       try {

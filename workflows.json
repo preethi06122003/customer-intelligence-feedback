@@ -28,7 +28,7 @@
       {
         "parameters": {
           "mode": "runOnceForEachItem",
-          "jsCode": "const request = $json.body && typeof $json.body === 'object' ? $json.body : $json;\nconst submissionId = String(request.submissionId ?? '').trim();\nconst feedback = String(request.feedback ?? '').trim();\nif (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(submissionId)) throw new Error('Invalid submission identifier');\nif (feedback.length < 10 || feedback.length > 3000) throw new Error('Feedback must be between 10 and 3000 characters');\nreturn { json: {\n  id: submissionId,\n  messageId: submissionId,\n  subject: String(request.subject ?? 'Website feedback').replace(/[\\r\\n]+/g, ' ').slice(0, 200),\n  text: feedback,\n  from: '',\n  source: 'web',\n} };"
+          "jsCode": "const request = $json.body && typeof $json.body === 'object' ? $json.body : $json;\nconst submissionId = String(request.submissionId ?? '').trim();\nconst feedback = String(request.feedback ?? '').trim();\nconst contactEmail = String(request.contactEmail ?? '').trim();\nif (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(submissionId)) throw new Error('Invalid submission identifier');\nif (feedback.length < 10 || feedback.length > 3000) throw new Error('Feedback must be between 10 and 3000 characters');\nif (contactEmail.length > 254 || (contactEmail && !/^[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}$/i.test(contactEmail))) throw new Error('Invalid contact email');\nreturn { json: {\n  id: submissionId,\n  messageId: submissionId,\n  subject: String(request.subject ?? 'Website feedback').replace(/[\\r\\n]+/g, ' ').slice(0, 200),\n  text: feedback,\n  from: contactEmail,\n  contactEmail,\n  source: 'web',\n} };"
         },
         "id": "c0a80101-0038-4000-8000-000000000038",
         "name": "Normalize Web Submission",
@@ -71,7 +71,7 @@
       {
         "parameters": {
           "mode": "runOnceForEachItem",
-          "jsCode": "const message = $input.item.json;\nconst redactPersonalData = value => String(value ?? '')\n  .replace(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}/gi, '[REDACTED_EMAIL]')\n  .replace(/\\+?\\d[\\d(). -]{7,}\\d/g, '[REDACTED_PHONE]');\nconst rawBody = String(message.textPlain ?? message.text ?? message.snippet ?? '');\nconst body = redactPersonalData(rawBody).slice(0, 3000);\nconst receivedValue = message.date ?? message.receivedTimestamp ?? message.internalDate;\nlet receivedTimestamp = new Date().toISOString();\nif (receivedValue !== undefined && receivedValue !== null) {\n  const dateText = String(receivedValue);\n  const parsedDate = typeof receivedValue === 'number' || /^\\d{12,}$/.test(dateText)\n    ? new Date(Number(receivedValue))\n    : new Date(receivedValue);\n  if (Number.isFinite(parsedDate.getTime())) receivedTimestamp = parsedDate.toISOString();\n}\nreturn { json: {\n  feedbackId: String(message.id ?? message.messageId ?? ''),\n  gmailMessageId: String(message.id ?? message.messageId ?? ''),\n  source: message.source === 'web' ? 'web' : 'gmail',\n  receivedTimestamp,\n  processingStartedAt: Date.now(),\n  subject: redactPersonalData(String(message.subject ?? '').replace(/[\\r\\n]+/g, ' ')).slice(0, 200),\n  body,\n  from: typeof message.from === 'string' ? message.from : String(message.from?.email ?? message.from?.address ?? message.from?.value?.[0]?.address ?? ''),\n} };"
+          "jsCode": "const message = $input.item.json;\nconst redactPersonalData = value => String(value ?? '')\n  .replace(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}/gi, '[REDACTED_EMAIL]')\n  .replace(/\\+?\\d[\\d(). -]{7,}\\d/g, '[REDACTED_PHONE]');\nconst rawBody = String(message.textPlain ?? message.text ?? message.snippet ?? '');\nconst body = redactPersonalData(rawBody).slice(0, 3000);\nconst receivedValue = message.date ?? message.receivedTimestamp ?? message.internalDate;\nlet receivedTimestamp = new Date().toISOString();\nif (receivedValue !== undefined && receivedValue !== null) {\n  const dateText = String(receivedValue);\n  const parsedDate = typeof receivedValue === 'number' || /^\\d{12,}$/.test(dateText)\n    ? new Date(Number(receivedValue))\n    : new Date(receivedValue);\n  if (Number.isFinite(parsedDate.getTime())) receivedTimestamp = parsedDate.toISOString();\n}\nconst rawFrom = typeof message.from === 'string' ? message.from : String(message.from?.email ?? message.from?.address ?? message.from?.value?.[0]?.address ?? '');\nconst contactEmail = String(message.contactEmail ?? '').trim();\nconst replyToEmail = contactEmail || (rawFrom.match(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}/i) ?? [''])[0];\nreturn { json: {\n  feedbackId: String(message.id ?? message.messageId ?? ''),\n  gmailMessageId: String(message.id ?? message.messageId ?? ''),\n  source: message.source === 'web' ? 'web' : 'gmail',\n  receivedTimestamp,\n  processingStartedAt: Date.now(),\n  subject: redactPersonalData(String(message.subject ?? '').replace(/[\\r\\n]+/g, ' ')).slice(0, 200),\n  body,\n  from: contactEmail || rawFrom,\n  contactEmail,\n  replyToEmail,\n} };"
         },
         "id": "c0a80101-0002-4000-8000-000000000002",
         "name": "Prepare Input",
@@ -280,7 +280,8 @@
           "emailType": "text",
           "message": "={{ 'Summary: ' + $('Parse Result').item.json.summary + '\\nRecommended action: ' + $('Parse Result').item.json.recommended_action + '\\nSender: ' + $('Parse Result').item.json.from + '\\nOriginal subject: ' + $('Parse Result').item.json.subject + '\\nSeverity: ' + $('Parse Result').item.json.severity + '\\nSheet: https://docs.google.com/spreadsheets/d/YOUR_SHEET_ID/edit#gid=0' }}",
           "options": {
-            "appendAttribution": false
+            "appendAttribution": false,
+            "replyTo": "={{ $('Parse Result').item.json.replyToEmail || '' }}"
           }
         },
         "id": "c0a80101-0007-4000-8000-000000000008",
@@ -295,7 +296,10 @@
           "gmailOAuth2": {
             "name": "Gmail OAuth2"
           }
-        }
+        },
+        "retryOnFail": true,
+        "maxTries": 3,
+        "waitBetweenTries": 2000
       },
       {
         "parameters": {
@@ -306,7 +310,8 @@
           "emailType": "text",
           "message": "={{ 'Summary: ' + $('Parse Result').item.json.summary + '\\nRecommended action: ' + $('Parse Result').item.json.recommended_action + '\\nSender: ' + $('Parse Result').item.json.from + '\\nOriginal subject: ' + $('Parse Result').item.json.subject + '\\nSeverity: ' + $('Parse Result').item.json.severity + '\\nSheet: https://docs.google.com/spreadsheets/d/YOUR_SHEET_ID/edit#gid=0' }}",
           "options": {
-            "appendAttribution": false
+            "appendAttribution": false,
+            "replyTo": "={{ $('Parse Result').item.json.replyToEmail || '' }}"
           }
         },
         "id": "c0a80101-0008-4000-8000-000000000009",
@@ -321,7 +326,10 @@
           "gmailOAuth2": {
             "name": "Gmail OAuth2"
           }
-        }
+        },
+        "retryOnFail": true,
+        "maxTries": 3,
+        "waitBetweenTries": 2000
       },
       {
         "parameters": {
@@ -332,7 +340,8 @@
           "emailType": "text",
           "message": "={{ 'Summary: ' + $('Parse Result').item.json.summary + '\\nRecommended action: ' + $('Parse Result').item.json.recommended_action + '\\nSender: ' + $('Parse Result').item.json.from + '\\nOriginal subject: ' + $('Parse Result').item.json.subject + '\\nSeverity: ' + $('Parse Result').item.json.severity + '\\nSheet: https://docs.google.com/spreadsheets/d/YOUR_SHEET_ID/edit#gid=0' }}",
           "options": {
-            "appendAttribution": false
+            "appendAttribution": false,
+            "replyTo": "={{ $('Parse Result').item.json.replyToEmail || '' }}"
           }
         },
         "id": "c0a80101-0009-4000-8000-000000000010",
@@ -347,7 +356,10 @@
           "gmailOAuth2": {
             "name": "Gmail OAuth2"
           }
-        }
+        },
+        "retryOnFail": true,
+        "maxTries": 3,
+        "waitBetweenTries": 2000
       },
       {
         "parameters": {
@@ -794,7 +806,8 @@
           "emailType": "text",
           "message": "={{ 'Summary: ' + $('Parse Result').item.json.summary + '\\nRecommended action: ' + $('Parse Result').item.json.recommended_action + '\\nSender: ' + $('Parse Result').item.json.from + '\\nOriginal subject: ' + $('Parse Result').item.json.subject }}",
           "options": {
-            "appendAttribution": false
+            "appendAttribution": false,
+            "replyTo": "={{ $('Parse Result').item.json.replyToEmail || '' }}"
           }
         },
         "id": "c0a80101-0026-4000-8000-000000000026",
@@ -809,7 +822,10 @@
           "gmailOAuth2": {
             "name": "Gmail OAuth2"
           }
-        }
+        },
+        "retryOnFail": true,
+        "maxTries": 3,
+        "waitBetweenTries": 2000
       },
       {
         "parameters": {
@@ -1105,6 +1121,68 @@
           3540,
           200
         ]
+      },
+      {
+        "parameters": {
+          "conditions": {
+            "options": {
+              "caseSensitive": true,
+              "leftValue": "",
+              "typeValidation": "strict",
+              "version": 2
+            },
+            "conditions": [
+              {
+                "id": "96c8b33c-9051-413f-9b95-23d9da83dabd",
+                "leftValue": "={{ $('Prepare Input').item.json.source === 'web' && Boolean($('Prepare Input').item.json.contactEmail) && $('Check Duplicate').item.json.duplicate === false }}",
+                "rightValue": true,
+                "operator": {
+                  "type": "boolean",
+                  "operation": "equals"
+                }
+              }
+            ],
+            "combinator": "and"
+          },
+          "options": {}
+        },
+        "id": "9ae7138a-147e-48ad-92ec-cb91c53b8650",
+        "name": "Has Customer Email?",
+        "type": "n8n-nodes-base.if",
+        "typeVersion": 2.2,
+        "position": [
+          3800,
+          360
+        ]
+      },
+      {
+        "parameters": {
+          "resource": "message",
+          "operation": "send",
+          "sendTo": "={{ $('Prepare Input').item.json.contactEmail }}",
+          "subject": "We received your feedback",
+          "emailType": "text",
+          "message": "Thank you for sharing your feedback. We have received it and our team will review it. If you have more details to add, reply to this email.",
+          "options": {
+            "appendAttribution": false
+          }
+        },
+        "id": "e175c3aa-8caa-4d18-bb17-1beaa2500bf3",
+        "name": "Send Customer Acknowledgement",
+        "type": "n8n-nodes-base.gmail",
+        "typeVersion": 2.1,
+        "position": [
+          4080,
+          360
+        ],
+        "retryOnFail": true,
+        "maxTries": 3,
+        "waitBetweenTries": 2000,
+        "credentials": {
+          "gmailOAuth2": {
+            "name": "Gmail OAuth2"
+          }
+        }
       }
     ],
     "connections": {
@@ -1378,6 +1456,29 @@
               "index": 0
             }
           ],
+          [
+            {
+              "node": "Has Customer Email?",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Has Customer Email?": {
+        "main": [
+          [
+            {
+              "node": "Send Customer Acknowledgement",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          []
+        ]
+      },
+      "Send Customer Acknowledgement": {
+        "main": [
           []
         ]
       }

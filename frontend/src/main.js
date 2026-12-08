@@ -31,6 +31,7 @@ form.addEventListener('submit', async (event) => {
       },
       body: JSON.stringify({
         subject: form.elements.subject.value,
+        contactEmail: form.elements.contactEmail.value,
         message: messageInput.value,
         website: form.elements.website.value,
       }),

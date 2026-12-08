@@ -73,6 +73,10 @@ Set these variables on the `customer-feedback-api` service:
 The form calls `/api/feedback` on the same origin; no public frontend API URL
 is needed. The API allows ten submissions per IP per ten minutes in its
 in-memory limiter; keep one replica unless you replace it with a shared store.
+The optional contact-email field uses the configured Gmail credential for a
+receipt acknowledgment and for internal-alert reply-to; it is not included in
+the Groq classification request. Gmail retries three times, and the configured
+error workflow records exhausted failures.
 
 ### 3. Import and activate n8n workflows
 

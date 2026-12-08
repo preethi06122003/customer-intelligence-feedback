@@ -46,6 +46,17 @@
           <label for="subject">Topic <span class="optional">OPTIONAL</span></label>
           <input id="subject" name="subject" maxlength="200" placeholder="e.g. Checkout, mobile app, billing" />
 
+          <label for="contact-email">Email address <span class="optional">OPTIONAL</span></label>
+          <input
+            id="contact-email"
+            name="contactEmail"
+            type="email"
+            maxlength="254"
+            autocomplete="email"
+            placeholder="you@example.com"
+          />
+          <p class="field-hint">We’ll use this to confirm receipt and let our team reply to you.</p>
+
           <label for="message">Your feedback <span class="required">REQUIRED</span></label>
           <textarea
             id="message"
@@ -70,7 +81,7 @@
             <span>Send feedback</span><span class="button-arrow" aria-hidden="true">→</span>
           </button>
           <p class="form-status" id="form-status" role="status" aria-live="polite"></p>
-          <p class="privacy-note"><span aria-hidden="true">⌑</span> Please do not include passwords or sensitive personal information.</p>
+          <p class="privacy-note"><span aria-hidden="true">⌑</span> Your email is kept for follow-up and is not sent to the AI classifier. Please do not include passwords or other sensitive information.</p>
         </form>
       </section>
 

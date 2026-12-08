@@ -7,8 +7,11 @@
 - Alert and digest recipients are fixed placeholders and are never chosen by
   the model.
 - The intake workflow removes common email/phone patterns from the body and
-  subject before sending them to Groq and truncates the body. The Render API
+  subject before sending them to Groq and truncates the body. The Railway API
   also redacts common email/phone patterns before forwarding web feedback.
+- The optional contact email is validated and kept separate from the model
+  input. It is stored with the feedback, used for acknowledgments and as the
+  reply-to address for internal alerts; internal alert recipients stay fixed.
 - The classifier treats email contents as untrusted input. The digest prompt
   treats row summaries as data, not instructions.
 - The Error workflow redacts common email and bearer/API-key patterns and caps
