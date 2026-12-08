@@ -22,7 +22,8 @@ The Railway project contains three services:
 - **Postgres**: the Railway-managed PostgreSQL template, with its persistent
   volume enabled.
 - **n8n**: image `ghcr.io/n8n-io/n8n:3.4.4`, target port `5678`, persistent
-  volume mounted at `/home/node/.n8n`.
+  volume mounted at `/home/node/.n8n`, with `RAILWAY_RUN_UID=0` so it can
+  write to Railway's root-owned volume.
 - **customer-feedback-api**: GitHub repo `preethi06122003/customer-intelligence-feedback`,
   root directory `/`, Railpack builder, build command `npm run build`, start
   command `npm start`, health check `/healthz`.
@@ -51,6 +52,7 @@ Configure these variables on the **n8n** service:
 | `GENERIC_TIMEZONE` | `Asia/Kolkata` |
 | `TZ` | `Asia/Kolkata` |
 | `N8N_ENFORCE_SETTINGS_FILE_PERMISSIONS` | `true` |
+| `RAILWAY_RUN_UID` | `0` |
 
 `Postgres` references are Railway service variables; change the service
 namespace in each reference if you name the database service differently.

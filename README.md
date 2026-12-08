@@ -9,7 +9,7 @@ uses Railway for the combined feedback form/API, n8n, and PostgreSQL.
 
 - [Import guide](docs/N8N_IMPORT_GUIDE.md)
 - [Setup and deployment guide](docs/SETUP_GUIDE.md)
-- [Railway n8n image](Dockerfile)
+- [Railway n8n image](n8n.Dockerfile)
 - [Deployment environment variables](.env.example)
 - [API configuration](docs/API_CONFIGURATION.md)
 - [Security notes](docs/SECURITY.md)
