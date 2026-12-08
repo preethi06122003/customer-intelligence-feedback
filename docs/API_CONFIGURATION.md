@@ -3,7 +3,7 @@
 ## Groq chat completions
 
 - Endpoint: `https://api.groq.com/openai/v1/chat/completions`
-- Model: `llama-3.3-70b-versatile`
+- Model: `openai/gpt-oss-120b`
 - Auth: n8n Generic Credential → Header Auth → `Authorization: Bearer <key>`
 - Classification: temperature `0`, JSON response mode, maximum 700 tokens.
 - Digest: temperature `0.4`, plain HTML response, maximum 700 tokens.

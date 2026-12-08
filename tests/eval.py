@@ -11,7 +11,7 @@ from pathlib import Path
 import requests
 
 
-MODEL = "llama-3.3-70b-versatile"
+MODEL = "openai/gpt-oss-120b"
 ENDPOINT = "https://api.groq.com/openai/v1/chat/completions"
 REVIEW_THRESHOLD = 0.80
 SYSTEM_PROMPT_PATH = (

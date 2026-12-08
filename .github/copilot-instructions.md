@@ -13,7 +13,7 @@ digest to the product team.
 - Endpoint: https://api.groq.com/openai/v1/chat/completions
 - Auth: header "Authorization: Bearer <key>" via an n8n Header Auth credential
   named "Groq API Key". Locally, read GROQ_API_KEY from the environment.
-- Model: llama-3.3-70b-versatile. Keep the model name in ONE place per file
+- Model: openai/gpt-oss-120b. Keep the model name in ONE place per file
   (a constant in scripts, one field in each n8n node) so it is easy to swap.
 - Request: {"model","temperature","max_tokens","messages":[{"role":"system",...},
   {"role":"user",...}]}. The system prompt goes in messages[0], not a top-level field.
