@@ -45,7 +45,9 @@ form.addEventListener('submit', async (event) => {
     status.textContent = 'Thank you. Your feedback has been received for review.';
     status.className = 'form-status success';
   } catch (error) {
-    status.textContent = error.message || 'The service is temporarily unavailable. Please try again.';
+    status.textContent = error instanceof TypeError && error.message === 'Failed to fetch'
+      ? 'Connection interrupted. Your feedback may already have been received; wait a moment before retrying.'
+      : error.message || 'The service is temporarily unavailable. Please try again.';
     status.className = 'form-status error';
   } finally {
     submitButton.disabled = false;
